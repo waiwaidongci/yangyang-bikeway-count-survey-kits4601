@@ -69,8 +69,13 @@ def report(db, frame, analyze):
     totals = Counter()
     for item in measurements:
         totals[item["rule"]] += item["residual"]
+    station_findings = [item for item in measurements if item["rule"] == "station_calibration_gap"]
+    station_misalignment = {item["subject"]: item["evidence"] for item in station_findings}
     results = frame.describe() | {"violations": sorted(measurements, key=lambda item: (item["rule"], item["subject"])),
                                   "incident_count": len(current), "counts_by_rule": dict(tally), "residuals_by_rule": dict(totals),
+                                  "station_misalignment_seconds": {item["subject"]: item["residual"]
+                                                                   for item in station_findings},
+                                  "station_misalignment": station_misalignment,
                                   "opened": sum(action == "open" for _, action, _ in changes),
                                   "closed": sum(action == "close" for _, action, _ in changes),
                                   "updated": sum(action == "update" for _, action, _ in changes)}

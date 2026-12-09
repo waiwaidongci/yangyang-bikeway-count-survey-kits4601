@@ -48,9 +48,13 @@ service/             业务服务包
     inventory.py       Compile source rows into immutable releases and activate them conditionally.
     observations.py    Ingest ordered, immutable snapshots of measurements made during one operation.
     workflow.py        Connect measured operation evidence to incident reports and live decisions.
+    calibration_gaps.py  Per-station actual misalignment seconds, including the expired-before-start idle wait.
+    reel_retention.py  Exact whole-reel knapsack/set-cover retention plan with per-capacity-tier frontier.
+    recheck.py         Late calibration ledger, retained-only recheck orders and cached concurrent query path.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
-docs/                API、运维与业务操作步骤
+fixtures/            演示步骤及可复用业务示例输入（含 review_scenario.json 复盘全流程）
+tools/               review_report.py 逐档中文报告；bench_recheck.py 五人并发 p95 实测
+docs/                API、运维与业务操作步骤（REVIEW_RETENTION.md 为复盘留卷/复点专档）
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建
 compose.yaml         本机 API 服务、健康检查和 SQLite 命名卷
@@ -64,3 +68,4 @@ Makefile             test、demo 和 run 快捷命令
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
 - [备份与恢复](docs/OPERATIONS.md)
+- [失准复盘、录像留卷与复点单](docs/REVIEW_RETENTION.md)（含逐档算例与 130ms 并发实测）

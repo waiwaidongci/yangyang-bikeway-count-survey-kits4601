@@ -3,6 +3,7 @@ from collections import defaultdict
 from heapq import heappop, heappush
 
 from . import diagnostics as diag, inventory as fields
+from . import calibration_gaps
 
 
 REQUIRED = ("stations", "minimum_battery")
@@ -63,6 +64,13 @@ def analyze(catalog, rows):
         for items in groups.values():
             for a, b, seconds in clashes(items):
                 problems.append(diag.finding(rule, "+".join(sorted((a, b))), seconds, {"events": sorted((a, b))}))
+    # Station-centric actual misalignment: merge the expired spans of every
+    # count row at a site.  The span starts at calibration expiry, so an hour
+    # spent waiting after expiry before the run starts is counted as well.
+    expiry_by_box = {box_id: box["tested_until"] for box_id, box in catalog.items()}
+    for site, info in sorted(calibration_gaps.station_misalignment(rows, expiry_by_box).items()):
+        problems.append(diag.finding("station_calibration_gap", site, info["seconds"],
+                                      {"site": site, **info}))
     return problems
 
 

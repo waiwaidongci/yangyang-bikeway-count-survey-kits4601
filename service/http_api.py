@@ -6,6 +6,15 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from .codec import MAX_BODY, decode, encode
 from .errors import ServiceError
+from .domain import recheck
+from .domain.inventory import TOKEN as IDENTIFIER_RE
+
+
+def query_identifier(value, name):
+    """Validate an optional query identifier with the domain token grammar."""
+    if not isinstance(value, str) or IDENTIFIER_RE.fullmatch(value) is None:
+        raise ValueError(f"{name} needs a short stable identifier")
+    return value
 
 LOGGER = logging.getLogger(__name__)
 
@@ -84,10 +93,33 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 raise ServiceError(400, "invalid_limit", "Use one limit between 1 and 100") from exc
             return 200, {"events": app.recent_actions(limit)}
+        if target.path == "/v1/recheck-orders":
+            values = parse_qs(target.query, max_num_fields=8, keep_blank_values=True)
+            if set(values) - {"plan_id", "station", "limit"} or any(len(items) > 1 for items in values.values()):
+                raise ServiceError(400, "invalid_query", "Allowed query parameters: plan_id, station, limit")
+            limit = 100
+            if "limit" in values:
+                try:
+                    limit = int(values["limit"][0])
+                except ValueError as exc:
+                    raise ServiceError(400, "invalid_limit", "Use an integer limit between 1 and 500") from exc
+                if not 1 <= limit <= 500:
+                    raise ServiceError(400, "invalid_limit", "Use an integer limit between 1 and 500")
+            params = {"limit": limit}
+            try:
+                if "plan_id" in values:
+                    params["plan_id"] = query_identifier(values["plan_id"][0], "plan_id")
+                if "station" in values:
+                    params["station"] = query_identifier(values["station"][0], "station")
+            except ValueError as exc:
+                raise ServiceError(400, "invalid_query", str(exc)) from exc
+            return 200, recheck.fast_query(app, params)
         raise ServiceError(404, "not_found", "Unknown endpoint")
 
     def post_route(self):
         target = urlsplit(self.path)
+        if target.path == "/v1/recheck-orders":
+            return self.post_recheck_orders()
         parts = target.path.split("/")
         if len(parts) != 4 or parts[1:3] != ["v1", "actions"] or not parts[3] or target.query:
             raise ServiceError(404, "not_found", "Unknown endpoint")
@@ -110,6 +142,27 @@ class Handler(BaseHTTPRequestHandler):
         result, replayed = self.server.app.dispatch(
             unquote(parts[3]), decode(raw), identifiers[0] if identifiers else None,
         )
+        return 200, {"result": result, "replayed": replayed}
+
+    def post_recheck_orders(self):
+        """Resource-style alias for the list-recheck-orders action."""
+        if self.headers.get_content_type() != "application/json":
+            raise ServiceError(415, "unsupported_media_type", "Use application/json")
+        if self.headers.get("Transfer-Encoding"):
+            raise ServiceError(400, "invalid_framing", "Use a fixed Content-Length")
+        lengths = self.headers.get_all("Content-Length", [])
+        if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal():
+            raise ServiceError(400, "invalid_length", "Supply one nonnegative Content-Length")
+        if len(lengths[0]) > 8 or int(lengths[0]) > MAX_BODY:
+            raise ServiceError(413, "payload_too_large", "JSON input exceeds 256 KiB")
+        length = int(lengths[0])
+        raw = self.rfile.read(length)
+        if len(raw) != length:
+            raise ServiceError(400, "incomplete_body", "Body did not match Content-Length")
+        data = decode(raw) if raw else {}
+        if not isinstance(data, dict):
+            raise ServiceError(400, "invalid_json", "Expected a JSON object")
+        result, replayed = self.server.app.dispatch("list-recheck-orders", data)
         return 200, {"result": result, "replayed": replayed}
 
 

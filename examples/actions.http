@@ -128,3 +128,67 @@ Content-Type: application/json
   ],
   "minimum_battery": 60
 }
+
+###
+
+# 5. 录像整存留卷逐档优化（前置：已 stage/publish 复盘目录并录入 wandong-review 帧）
+POST {{base}}/v1/actions/plan-video-reel-retention
+Content-Type: application/json
+
+{
+  "plan_id": "retention-20261209",
+  "stream": "wandong-review",
+  "capacity_mb": 480,
+  "tiers_mb": [128, 192, 256, 384, 480],
+  "stations": [
+    {"site": "S1-hekou", "label": "河口站", "gap_cap_seconds": 3600},
+    {"site": "S2-shanqiao", "label": "杉桥站", "gap_cap_seconds": 2400},
+    {"site": "S3-zhuhai", "label": "竹海站", "gap_cap_seconds": 4800},
+    {"site": "S4-dengta", "label": "灯塔站", "gap_cap_seconds": 1800}
+  ],
+  "reels": [
+    {"reel_id": "R02", "size_mb": 64, "covers": [{"site": "S1-hekou", "start_at": 1796796000, "end_at": 1796799600}]},
+    {"reel_id": "R05", "size_mb": 56, "covers": [{"site": "S2-shanqiao", "start_at": 1796803200, "end_at": 1796805600}]},
+    {"reel_id": "R07", "size_mb": 96, "covers": [{"site": "S3-zhuhai", "start_at": 1796810400, "end_at": 1796815200}]},
+    {"reel_id": "R08", "size_mb": 48, "covers": [{"site": "S4-dengta", "start_at": 1796821200, "end_at": 1796823000}]}
+  ]
+}
+
+###
+
+# 6. 晚到校准记录补入
+POST {{base}}/v1/actions/submit-late-calibration-records
+Content-Type: application/json
+
+{
+  "records": [
+    {"record_id": "late-cert-s1-01", "box": "box-s1", "valid_until": 1796799600, "source": "河口校准证书补传"},
+    {"record_id": "late-cert-s3-01", "box": "box-s3", "valid_until": 1796815200, "source": "竹海校准回执补录"}
+  ]
+}
+
+###
+
+# 7. 生成复点单（只派留存卷里仍失准的片段；丢掉的缺口在 dropped_gaps 照报）
+POST {{base}}/v1/actions/generate-recheck-orders
+Content-Type: application/json
+
+{
+  "plan_id": "retention-20261209"
+}
+
+###
+
+# 8. 五人并发快查复点单（GET 热路径，p95 < 130ms）
+GET {{base}}/v1/recheck-orders?plan_id=retention-20261209&limit=100
+
+###
+
+# 9. 资源式 POST 别名 / 按站过滤
+POST {{base}}/v1/recheck-orders
+Content-Type: application/json
+
+{
+  "plan_id": "retention-20261209",
+  "station": "S4-dengta"
+}

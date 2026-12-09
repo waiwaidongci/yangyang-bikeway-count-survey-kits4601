@@ -23,6 +23,14 @@
 | `incident-history` | 回溯开单、更新和闭单证据 |
 | `recall-bikeway-count-kits` | 生成候选或按不变量给出暂停状态 |
 | `release-survey-kit` | 将仍有效的候选签成现场回执 |
+| `plan-video-reel-retention` | 整卷留存的库容优化，逐档报实际可补秒数并选定留卷、说明代价 |
+| `submit-late-calibration-records` | 补录晚到校准记录，只延长盒子有效校准终点 |
+| `generate-recheck-orders` | 复点单只派留存卷里仍失准的片段；丢掉的缺口照报 |
+| `list-recheck-orders` / `GET /v1/recheck-orders` | 五人并发查复点单，p95 控制在 130 毫秒内 |
+
+按站失准秒数由诊断接口的 `station_misalignment_seconds` 给出：失准区间从校准
+过期点锚定到计数结束，过期后才开测的空等小时计入失准；同站多事件取并集。
+复盘留卷与复点的完整契约、逐档算例见 [复盘留卷与复点单](docs/REVIEW_RETENTION.md)。
 
 用于计时的数字为 UTC Unix 秒，除业务单独描述的收货截止外，区间左闭右开。演示从干净测量开始，随后补录一批有偏差的数据，观察暂停判定，再用新帧修正和签发。在新 SQLite 文件中可以重放同一次工作流程。签发只交付一张决策记录，后续实物交接沿用现场台账。
 

@@ -1,0 +1,318 @@
+[
+  {
+    "action": "stage-counter-boxes",
+    "data": {
+      "feed": "review-morning-sheet",
+      "rows": [
+        {
+          "id": "box-s1",
+          "channels": ["ch-s1"],
+          "firmware": "stable",
+          "tested_until": 1796796000,
+          "battery": 92,
+          "frames_per_minute": 120,
+          "hub": "wandong"
+        },
+        {
+          "id": "box-s2",
+          "channels": ["ch-s2"],
+          "firmware": "stable",
+          "tested_until": 1796803200,
+          "battery": 88,
+          "frames_per_minute": 120,
+          "hub": "wandong"
+        },
+        {
+          "id": "box-s3",
+          "channels": ["ch-s3"],
+          "firmware": "stable",
+          "tested_until": 1796810400,
+          "battery": 95,
+          "frames_per_minute": 120,
+          "hub": "wandong"
+        },
+        {
+          "id": "box-s4",
+          "channels": ["ch-s4"],
+          "firmware": "stable",
+          "tested_until": 1796821200,
+          "battery": 80,
+          "frames_per_minute": 120,
+          "hub": "wandong"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 4
+    }
+  },
+  {
+    "action": "publish-survey-box-catalog",
+    "data": {
+      "feed": "review-morning-sheet",
+      "expected_version": 0,
+      "reason": "12月9日湾东绿道失准复盘清单"
+    },
+    "expect": {
+      "version": 1
+    }
+  },
+  {
+    "action": "measure-survey-channel-usage",
+    "data": {
+      "stream": "wandong-review",
+      "inventory_version": 1,
+      "revision": 1,
+      "observed_at": 1796824800,
+      "measurements": [
+        {
+          "event": "m-s1",
+          "box": "box-s1",
+          "channel": "ch-s1",
+          "activity": "count",
+          "site": "S1-hekou",
+          "start_at": 1796799600,
+          "end_at": 1796801400,
+          "frames": 1800
+        },
+        {
+          "event": "m-s2",
+          "box": "box-s2",
+          "channel": "ch-s2",
+          "activity": "count",
+          "site": "S2-shanqiao",
+          "start_at": 1796803200,
+          "end_at": 1796806800,
+          "frames": 3600
+        },
+        {
+          "event": "m-s3",
+          "box": "box-s3",
+          "channel": "ch-s3",
+          "activity": "count",
+          "site": "S3-zhuhai",
+          "start_at": 1796810400,
+          "end_at": 1796817600,
+          "frames": 7200
+        },
+        {
+          "event": "m-s4",
+          "box": "box-s4",
+          "channel": "ch-s4",
+          "activity": "count",
+          "site": "S4-dengta",
+          "start_at": 1796821200,
+          "end_at": 1796823000,
+          "frames": 1800
+        }
+      ]
+    },
+    "expect": {
+      "revision": 1,
+      "incident_count": 8,
+      "opened": 8,
+      "counts_by_rule": {
+        "calibration_expired": 4,
+        "station_calibration_gap": 4
+      },
+      "station_misalignment_seconds": {
+        "S1-hekou": 5400,
+        "S2-shanqiao": 3600,
+        "S3-zhuhai": 7200,
+        "S4-dengta": 1800
+      }
+    }
+  },
+  {
+    "action": "diagnose-incidents",
+    "data": {
+      "stream": "wandong-review"
+    },
+    "expect": {
+      "incident_count": 8,
+      "station_misalignment_seconds": {
+        "S1-hekou": 5400,
+        "S2-shanqiao": 3600,
+        "S3-zhuhai": 7200,
+        "S4-dengta": 1800
+      }
+    }
+  },
+  {
+    "action": "plan-video-reel-retention",
+    "data": {
+      "plan_id": "retention-20261209",
+      "stream": "wandong-review",
+      "capacity_mb": 480,
+      "tiers_mb": [128, 192, 256, 384, 480],
+      "stations": [
+        {"site": "S1-hekou", "label": "河口站", "gap_cap_seconds": 3600},
+        {"site": "S2-shanqiao", "label": "杉桥站", "gap_cap_seconds": 2400},
+        {"site": "S3-zhuhai", "label": "竹海站", "gap_cap_seconds": 4800},
+        {"site": "S4-dengta", "label": "灯塔站", "gap_cap_seconds": 1800}
+      ],
+      "reels": [
+        {
+          "reel_id": "R01",
+          "size_mb": 96,
+          "label": "河口全景卷",
+          "covers": [
+            {"site": "S1-hekou", "start_at": 1796796000, "end_at": 1796801400}
+          ]
+        },
+        {
+          "reel_id": "R02",
+          "size_mb": 64,
+          "label": "河口空等一小时卷",
+          "covers": [
+            {"site": "S1-hekou", "start_at": 1796796000, "end_at": 1796799600}
+          ]
+        },
+        {
+          "reel_id": "R03",
+          "size_mb": 64,
+          "label": "河口开测段卷",
+          "covers": [
+            {"site": "S1-hekou", "start_at": 1796799600, "end_at": 1796801400}
+          ]
+        },
+        {
+          "reel_id": "R04",
+          "size_mb": 128,
+          "label": "杉桥全段卷",
+          "covers": [
+            {"site": "S2-shanqiao", "start_at": 1796803200, "end_at": 1796806800}
+          ]
+        },
+        {
+          "reel_id": "R05",
+          "size_mb": 56,
+          "label": "杉桥上限段卷",
+          "covers": [
+            {"site": "S2-shanqiao", "start_at": 1796803200, "end_at": 1796805600}
+          ]
+        },
+        {
+          "reel_id": "R06",
+          "size_mb": 160,
+          "label": "竹海全段卷",
+          "covers": [
+            {"site": "S3-zhuhai", "start_at": 1796810400, "end_at": 1796817600}
+          ]
+        },
+        {
+          "reel_id": "R07",
+          "size_mb": 96,
+          "label": "竹海上限段卷",
+          "covers": [
+            {"site": "S3-zhuhai", "start_at": 1796810400, "end_at": 1796815200}
+          ]
+        },
+        {
+          "reel_id": "R08",
+          "size_mb": 48,
+          "label": "灯塔全段卷",
+          "covers": [
+            {"site": "S4-dengta", "start_at": 1796821200, "end_at": 1796823000}
+          ]
+        },
+        {
+          "reel_id": "R09",
+          "size_mb": 80,
+          "label": "竹海尾段卷",
+          "covers": [
+            {"site": "S3-zhuhai", "start_at": 1796815200, "end_at": 1796817600}
+          ]
+        },
+        {
+          "reel_id": "R10",
+          "size_mb": 40,
+          "label": "灯塔尾段卷",
+          "covers": [
+            {"site": "S4-dengta", "start_at": 1796821800, "end_at": 1796823000}
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "plan_id": "retention-20261209",
+      "capacity_mb": 480,
+      "total_gap_seconds": 18000,
+      "cap_total_seconds": 12600,
+      "max_recovered_seconds": 12600,
+      "selected_reel_ids": ["R02", "R05", "R07", "R08"],
+      "used_mb": 264,
+      "free_mb": 216,
+      "tier_table": [
+        {"budget_mb": 128, "max_recovered_seconds": 6000, "used_mb": 120, "free_mb": 8, "reel_count": 2, "selected_reel_ids": ["R02", "R05"]},
+        {"budget_mb": 192, "max_recovered_seconds": 8400, "used_mb": 160, "free_mb": 32, "reel_count": 2, "selected_reel_ids": ["R02", "R07"]},
+        {"budget_mb": 256, "max_recovered_seconds": 12000, "used_mb": 256, "free_mb": 0, "reel_count": 4, "selected_reel_ids": ["R02", "R05", "R07", "R10"]},
+        {"budget_mb": 384, "max_recovered_seconds": 12600, "used_mb": 264, "free_mb": 120, "reel_count": 4, "selected_reel_ids": ["R02", "R05", "R07", "R08"]},
+        {"budget_mb": 480, "max_recovered_seconds": 12600, "used_mb": 264, "free_mb": 216, "reel_count": 4, "selected_reel_ids": ["R02", "R05", "R07", "R08"]}
+      ]
+    }
+  },
+  {
+    "action": "submit-late-calibration-records",
+    "data": {
+      "records": [
+        {
+          "record_id": "late-cert-s1-01",
+          "box": "box-s1",
+          "valid_until": 1796799600,
+          "source": "次日凌晨补传的河口盒校准证书",
+          "received_at": 1796853600
+        },
+        {
+          "record_id": "late-cert-s3-01",
+          "box": "box-s3",
+          "valid_until": 1796815200,
+          "source": "竹海盒校准作业回执补录",
+          "received_at": 1796853660
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 2,
+      "record_count": 2
+    }
+  },
+  {
+    "action": "generate-recheck-orders",
+    "data": {
+      "plan_id": "retention-20261209"
+    },
+    "expect": {
+      "plan_id": "retention-20261209",
+      "original_gap_seconds": 18000,
+      "still_misaligned_seconds": 9600,
+      "healed_seconds": 8400,
+      "order_count": 2,
+      "order_seconds": 4200,
+      "dropped_gap_count": 3,
+      "dropped_gap_seconds": 5400,
+      "retained_reel_ids": ["R02", "R05", "R07", "R08"]
+    }
+  },
+  {
+    "action": "list-recheck-orders",
+    "data": {
+      "plan_id": "retention-20261209",
+      "limit": 50
+    },
+    "expect": {
+      "count": 2
+    }
+  },
+  {
+    "action": "get-recheck-generation",
+    "data": {
+      "plan_id": "retention-20261209"
+    },
+    "expect": {
+      "order_count": 2,
+      "dropped_gap_count": 3,
+      "dropped_gap_seconds": 5400
+    }
+  }
+]

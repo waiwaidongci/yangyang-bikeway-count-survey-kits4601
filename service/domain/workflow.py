@@ -1,6 +1,7 @@
 """Connect measured operation evidence to incident reports and live decisions."""
 from . import diagnostics, dispatches, inventory, observations
 from . import counter_kits as rules
+from . import reel_retention, recheck
 
 
 def configure(db):
@@ -8,6 +9,8 @@ def configure(db):
     observations.configure(db)
     diagnostics.configure(db)
     dispatches.configure(db)
+    reel_retention.configure(db)
+    recheck.configure(db)
 
 
 def stage(db, data):
@@ -41,6 +44,13 @@ ACTIONS = {
     "inspect-recommendation": dispatches.inspect,
     "inspect-release": dispatches.receipt_detail,
     "list-releases": dispatches.release_history,
+    "plan-video-reel-retention": reel_retention.plan,
+    "get-video-reel-plan": reel_retention.get_plan,
+    "list-video-reel-plans": reel_retention.list_plans,
+    "submit-late-calibration-records": recheck.submit_calibration,
+    "generate-recheck-orders": recheck.generate_orders,
+    "list-recheck-orders": recheck.list_orders,
+    "get-recheck-generation": recheck.generation_report,
     **getattr(rules, "ACTIONS", {}),
 }
 

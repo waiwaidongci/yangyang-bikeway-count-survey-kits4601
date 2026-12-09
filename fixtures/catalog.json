@@ -1,0 +1,39 @@
+{
+  "feed": "morning-sheet",
+  "rows": [
+    {
+      "id": "reader-red",
+      "channels": [
+        "ch-a"
+      ],
+      "firmware": "stable",
+      "tested_until": 1796770000,
+      "battery": 85,
+      "frames_per_minute": 120,
+      "hub": "foreshore"
+    },
+    {
+      "id": "reader-blue",
+      "channels": [
+        "ch-a",
+        "ch-b"
+      ],
+      "firmware": "stable",
+      "tested_until": 1796770000,
+      "battery": 81,
+      "frames_per_minute": 120,
+      "hub": "foreshore"
+    },
+    {
+      "id": "bad-battery",
+      "channels": [
+        "ch-a"
+      ],
+      "firmware": "stable",
+      "tested_until": 1796770000,
+      "battery": 140,
+      "frames_per_minute": 120,
+      "hub": "foreshore"
+    }
+  ]
+}

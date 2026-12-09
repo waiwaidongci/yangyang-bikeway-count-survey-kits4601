@@ -1,0 +1,307 @@
+[
+  {
+    "action": "stage-counter-boxes",
+    "data": {
+      "feed": "morning-sheet",
+      "rows": [
+        {
+          "id": "reader-red",
+          "channels": [
+            "ch-a"
+          ],
+          "firmware": "stable",
+          "tested_until": 1796770000,
+          "battery": 85,
+          "frames_per_minute": 120,
+          "hub": "foreshore"
+        },
+        {
+          "id": "reader-blue",
+          "channels": [
+            "ch-a",
+            "ch-b"
+          ],
+          "firmware": "stable",
+          "tested_until": 1796770000,
+          "battery": 81,
+          "frames_per_minute": 120,
+          "hub": "foreshore"
+        },
+        {
+          "id": "bad-battery",
+          "channels": [
+            "ch-a"
+          ],
+          "firmware": "stable",
+          "tested_until": 1796770000,
+          "battery": 140,
+          "frames_per_minute": 120,
+          "hub": "foreshore"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 2
+    }
+  },
+  {
+    "action": "publish-survey-box-catalog",
+    "data": {
+      "feed": "morning-sheet",
+      "expected_version": 0,
+      "reason": "核对过的交班清单"
+    },
+    "expect": {
+      "version": 1
+    }
+  },
+  {
+    "action": "measure-survey-channel-usage",
+    "data": {
+      "stream": "operator-round",
+      "inventory_version": 1,
+      "revision": 1,
+      "observed_at": 1796760000,
+      "measurements": [
+        {
+          "event": "manual-pilot",
+          "box": "reader-red",
+          "channel": "ch-a",
+          "activity": "count",
+          "site": "test-pad",
+          "start_at": 1796759400,
+          "end_at": 1796759700,
+          "frames": 60
+        },
+        {
+          "event": "bike-pilot",
+          "box": "reader-blue",
+          "channel": "ch-a",
+          "activity": "count",
+          "site": "test-pad",
+          "start_at": 1796759700,
+          "end_at": 1796759940,
+          "frames": 60
+        }
+      ]
+    },
+    "expect": {
+      "revision": 1,
+      "incident_count": 0
+    }
+  },
+  {
+    "action": "recall-bikeway-count-kits",
+    "data": {
+      "request_id": "original-plan",
+      "stream": "operator-round",
+      "stations": [
+        {
+          "site": "footfall",
+          "hub": "foreshore",
+          "channel": "ch-a",
+          "firmware": "stable",
+          "start_at": 1796761200,
+          "end_at": 1796762200
+        },
+        {
+          "site": "cycleway",
+          "hub": "foreshore",
+          "channel": "ch-b",
+          "firmware": "stable",
+          "start_at": 1796761200,
+          "end_at": 1796762200
+        }
+      ],
+      "minimum_battery": 60
+    },
+    "expect": {
+      "status": "ready",
+      "revision": 1
+    }
+  },
+  {
+    "action": "measure-survey-channel-usage",
+    "data": {
+      "stream": "operator-round",
+      "inventory_version": 1,
+      "revision": 2,
+      "observed_at": 1796760020,
+      "measurements": [
+        {
+          "event": "manual-pilot",
+          "box": "reader-red",
+          "channel": "ch-a",
+          "activity": "count",
+          "site": "test-pad",
+          "start_at": 1796759400,
+          "end_at": 1796759700,
+          "frames": 60
+        },
+        {
+          "event": "bike-pilot",
+          "box": "reader-blue",
+          "channel": "ch-a",
+          "activity": "count",
+          "site": "test-pad",
+          "start_at": 1796759600,
+          "end_at": 1796759940,
+          "frames": 60
+        }
+      ]
+    },
+    "expect": {
+      "revision": 2,
+      "opened": 1
+    }
+  },
+  {
+    "action": "diagnose-incidents",
+    "data": {
+      "stream": "operator-round"
+    },
+    "expect": {
+      "incident_count": 1
+    }
+  },
+  {
+    "action": "release-survey-kit",
+    "data": {
+      "request_id": "original-plan",
+      "receipt": "dispatch-A",
+      "operator": "lin-team",
+      "option_id": "reader-blue+reader-red",
+      "released_at": 1796760070
+    },
+    "error": 409
+  },
+  {
+    "action": "recall-bikeway-count-kits",
+    "data": {
+      "request_id": "blocked-plan",
+      "stream": "operator-round",
+      "stations": [
+        {
+          "site": "footfall",
+          "hub": "foreshore",
+          "channel": "ch-a",
+          "firmware": "stable",
+          "start_at": 1796761200,
+          "end_at": 1796762200
+        },
+        {
+          "site": "cycleway",
+          "hub": "foreshore",
+          "channel": "ch-b",
+          "firmware": "stable",
+          "start_at": 1796761200,
+          "end_at": 1796762200
+        }
+      ],
+      "minimum_battery": 60
+    },
+    "expect": {
+      "status": "invariant_hold",
+      "options": []
+    }
+  },
+  {
+    "action": "measure-survey-channel-usage",
+    "data": {
+      "stream": "operator-round",
+      "inventory_version": 1,
+      "revision": 3,
+      "observed_at": 1796760060,
+      "measurements": [
+        {
+          "event": "manual-pilot",
+          "box": "reader-red",
+          "channel": "ch-a",
+          "activity": "count",
+          "site": "test-pad",
+          "start_at": 1796759400,
+          "end_at": 1796759700,
+          "frames": 60
+        },
+        {
+          "event": "bike-pilot",
+          "box": "reader-blue",
+          "channel": "ch-a",
+          "activity": "count",
+          "site": "test-pad",
+          "start_at": 1796759700,
+          "end_at": 1796759940,
+          "frames": 60
+        }
+      ]
+    },
+    "expect": {
+      "revision": 3,
+      "closed": 1
+    }
+  },
+  {
+    "action": "compare-invariant-residuals",
+    "data": {
+      "stream": "operator-round",
+      "before": 2,
+      "after": 3
+    },
+    "expect": {
+      "changed_rule_count": 1
+    }
+  },
+  {
+    "action": "recall-bikeway-count-kits",
+    "data": {
+      "request_id": "refreshed-plan",
+      "stream": "operator-round",
+      "stations": [
+        {
+          "site": "footfall",
+          "hub": "foreshore",
+          "channel": "ch-a",
+          "firmware": "stable",
+          "start_at": 1796761200,
+          "end_at": 1796762200
+        },
+        {
+          "site": "cycleway",
+          "hub": "foreshore",
+          "channel": "ch-b",
+          "firmware": "stable",
+          "start_at": 1796761200,
+          "end_at": 1796762200
+        }
+      ],
+      "minimum_battery": 60
+    },
+    "expect": {
+      "status": "ready",
+      "revision": 3
+    }
+  },
+  {
+    "action": "release-survey-kit",
+    "data": {
+      "request_id": "refreshed-plan",
+      "receipt": "dispatch-A",
+      "operator": "lin-team",
+      "option_id": "reader-blue+reader-red",
+      "released_at": 1796760070
+    },
+    "expect": {
+      "status": "released",
+      "revision": 3
+    }
+  },
+  {
+    "action": "inspect-release",
+    "data": {
+      "receipt": "dispatch-A"
+    },
+    "expect": {
+      "current_validity": "ready"
+    }
+  }
+]

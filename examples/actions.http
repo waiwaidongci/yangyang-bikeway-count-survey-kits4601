@@ -1,0 +1,130 @@
+@base = http://127.0.0.1:19907
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-counter-boxes
+Content-Type: application/json
+
+{
+  "feed": "morning-sheet",
+  "rows": [
+    {
+      "id": "reader-red",
+      "channels": [
+        "ch-a"
+      ],
+      "firmware": "stable",
+      "tested_until": 1796770000,
+      "battery": 85,
+      "frames_per_minute": 120,
+      "hub": "foreshore"
+    },
+    {
+      "id": "reader-blue",
+      "channels": [
+        "ch-a",
+        "ch-b"
+      ],
+      "firmware": "stable",
+      "tested_until": 1796770000,
+      "battery": 81,
+      "frames_per_minute": 120,
+      "hub": "foreshore"
+    },
+    {
+      "id": "bad-battery",
+      "channels": [
+        "ch-a"
+      ],
+      "firmware": "stable",
+      "tested_until": 1796770000,
+      "battery": 140,
+      "frames_per_minute": 120,
+      "hub": "foreshore"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/publish-survey-box-catalog
+Content-Type: application/json
+
+{
+  "feed": "morning-sheet",
+  "expected_version": 0,
+  "reason": "核对过的交班清单"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/measure-survey-channel-usage
+Content-Type: application/json
+
+{
+  "stream": "operator-round",
+  "inventory_version": 1,
+  "revision": 1,
+  "observed_at": 1796760000,
+  "measurements": [
+    {
+      "event": "manual-pilot",
+      "box": "reader-red",
+      "channel": "ch-a",
+      "activity": "count",
+      "site": "test-pad",
+      "start_at": 1796759400,
+      "end_at": 1796759700,
+      "frames": 60
+    },
+    {
+      "event": "bike-pilot",
+      "box": "reader-blue",
+      "channel": "ch-a",
+      "activity": "count",
+      "site": "test-pad",
+      "start_at": 1796759700,
+      "end_at": 1796759940,
+      "frames": 60
+    }
+  ]
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/recall-bikeway-count-kits
+Content-Type: application/json
+
+{
+  "request_id": "original-plan",
+  "stream": "operator-round",
+  "stations": [
+    {
+      "site": "footfall",
+      "hub": "foreshore",
+      "channel": "ch-a",
+      "firmware": "stable",
+      "start_at": 1796761200,
+      "end_at": 1796762200
+    },
+    {
+      "site": "cycleway",
+      "hub": "foreshore",
+      "channel": "ch-b",
+      "firmware": "stable",
+      "start_at": 1796761200,
+      "end_at": 1796762200
+    }
+  ],
+  "minimum_battery": 60
+}
